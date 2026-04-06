@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Valentía</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo"><a href="index.html">💎 Valentía</a></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="shop.html" class="active">Catálogo</a></li>
+                <li><a href="#" class="cart-link" onclick="toggleCart()">Carrito (<span id="cart-count">0</span>)</a></li>
+            </ul>
+            <button class="admin-btn" onclick="showAdminLogin()">Admin</button>
+        </nav>
+    </header>
+
+    <main class="shop-page">
+        <div class="shop-header">
+            <h1>Nuestro Catálogo</h1>
+            <div class="filters">
+                <button class="filter-btn active" data-category="all" onclick="filterCategory('all')">Todos</button>
+                <button class="filter-btn" data-category="pulseras" onclick="filterCategory('pulseras')">Pulseras</button>
+                <button class="filter-btn" data-category="collares" onclick="filterCategory('collares')">Collares</button>
+                <button class="filter-btn" data-category="aretes" onclick="filterCategory('aretes')">Aretes</button>
+                <button class="filter-btn" data-category="dijes" onclick="filterCategory('dijes')">Dijes</button>
+                <button class="filter-btn" data-category="conjuntos" onclick="filterCategory('conjuntos')">Conjuntos</button>
+            </div>
+        </div>
+
+        <div class="product-grid" id="shop-products"></div>
+    </main>
+
+    <footer>
+        <p>© 2026 Valentía - Bijoutería Artesanal</p>
+    </footer>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleCart()">&times;</span>
+            <h2>Tu Carrito</h2>
+            <div id="cart-items"></div>
+            <div class="cart-total">
+                <strong>Total: <span id="cart-total">0</span> Gs.</strong>
+            </div>
+            <button class="checkout-btn" onclick="checkoutWhatsApp()">Pedir por WhatsApp</button>
+        </div>
+    </div>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content product-detail">
+            <span class="close" onclick="closeModal('product-modal')">&times;</span>
+            <div class="product-detail-content" id="product-detail-content"></div>
+        </div>
+    </div>
+
+    <div id="admin-login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('admin-login-modal')">&times;</span>
+            <h2>Acceso Admin</h2>
+            <input type="password" id="admin-password" placeholder="Contraseña">
+            <button onclick="loginAdmin()">Entrar</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

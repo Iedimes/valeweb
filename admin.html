@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Valentía</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo"><a href="index.html">💎 Valentía</a></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="shop.html">Catálogo</a></li>
+                <li><a href="#" onclick="logoutAdmin()">Salir</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="admin-page">
+        <div class="admin-header">
+            <h1>Panel de Administración</h1>
+            <button class="btn-secondary" onclick="exportData()">Exportar Datos</button>
+        </div>
+
+        <div class="admin-actions">
+            <button class="btn-primary" onclick="showProductForm()">+ Nuevo Producto</button>
+            <button class="btn-secondary" onclick="showConfigForm()">⚙ Configuración</button>
+        </div>
+
+        <div id="config-section" style="display:none; margin-bottom:2rem;">
+            <div class="modal-content" style="max-width:600px;">
+                <span class="close" onclick="closeConfigForm()">&times;</span>
+                <h2>Configuración de la Tienda</h2>
+                <div class="form-group">
+                    <label>Nombre de la tienda</label>
+                    <input type="text" id="config-shop-name" value="Valentía">
+                </div>
+                <div class="form-group">
+                    <label>Número de WhatsApp (sin +)</label>
+                    <input type="text" id="config-phone" placeholder="54911xxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>Nueva contraseña admin</label>
+                    <input type="password" id="config-password" placeholder="Dejar vacío para mantener">
+                </div>
+                <button class="btn-primary" onclick="saveConfig()">Guardar Configuración</button>
+            </div>
+        </div>
+
+        <table class="admin-products-table">
+            <thead>
+                <tr>
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="admin-products-list"></tbody>
+        </table>
+    </main>
+
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeProductForm()">&times;</span>
+            <h2 id="form-title">Nuevo Producto</h2>
+            <form id="product-form" onsubmit="saveProduct(event)">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="product-name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="product-category">
+                            <option value="pulseras">Pulseras</option>
+                            <option value="collares">Collares</option>
+                            <option value="aretes">Aretes</option>
+                            <option value="dijes">Dijes</option>
+                            <option value="conjuntos">Conjuntos</option>
+                        </select>
+                    </div>
+                <div class="form-group">
+                    <label>Precio (Gs.)</label>
+                    <input type="number" id="product-price" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Imagen del producto</label>
+                    <div class="image-upload-container">
+                        <input type="file" id="product-image-file" accept="image/*" onchange="handleImageUpload(event)">
+                        <input type="url" id="product-image-url" placeholder="O pega una URL de imagen" onchange="document.getElementById('product-image').value = this.value">
+                        <input type="hidden" id="product-image">
+                    </div>
+                    <div id="image-preview" class="image-preview">
+                        <span class="placeholder">Sin imagen</span>
+                    </div>
+                    <button type="button" onclick="clearImage()" class="btn-secondary" style="margin-top:0.5rem;">🗑️ Eliminar imagen</button>
+                </div>
+                </div>
+                <div class="form-group">
+                    <label>URL de Imagen</label>
+                    <input type="url" id="product-image" placeholder="https://ejemplo.com/imagen.jpg">
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="product-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="product-status" value="disponible" checked> Disponible</label>
+                        <label><input type="radio" name="product-status" value="agotado"> Agotado</label>
+                        <label><input type="radio" name="product-status" value="vendido"> Vendido</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Guardar Producto</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

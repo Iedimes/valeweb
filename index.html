@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentía - Bijoutería Artesanal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">💎 Valentía</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Inicio</a></li>
+                <li><a href="shop.html">Catálogo</a></li>
+                <li><a href="#" class="cart-link" onclick="toggleCart()">Carrito (<span id="cart-count">0</span>)</a></li>
+            </ul>
+            <button class="admin-btn" onclick="showAdminLogin()">Admin</button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Bijoutería Artesanal Única</h1>
+                <p>Creaciones exclusivas feitas con amor</p>
+                <a href="shop.html" class="cta-btn">Ver Catálogo</a>
+            </div>
+        </section>
+
+        <section class="categories-preview">
+            <h2>Nuestras Categorías</h2>
+            <div class="category-grid" id="category-grid"></div>
+        </section>
+
+        <section class="featured-products">
+            <h2>Productos Destacados</h2>
+            <div class="product-grid" id="featured-products"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Valentía - Bijoutería Artesanal</p>
+    </footer>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="toggleCart()">&times;</span>
+            <h2>Tu Carrito</h2>
+            <div id="cart-items"></div>
+            <div class="cart-total">
+                <strong>Total: <span id="cart-total">0</span> Gs.</strong>
+            </div>
+            <button class="checkout-btn" onclick="checkoutWhatsApp()">Pedir por WhatsApp</button>
+        </div>
+    </div>
+
+    <div id="admin-login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('admin-login-modal')">&times;</span>
+            <h2>Acceso Admin</h2>
+            <input type="password" id="admin-password" placeholder="Contraseña">
+            <button onclick="loginAdmin()">Entrar</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

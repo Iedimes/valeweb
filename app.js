@@ -3,43 +3,63 @@ const App = {
         products: [],
         cart: [],
         config: {
-            shopName: 'Valentía',
+            shop_name: 'Valentina',
             phone: '',
-            adminPassword: 'admin123'
+            admin_password: 'admin123',
+            bank_name: '',
+            bank_alias: '',
+            bank_type: '',
+            bank_account: '',
+            bank_holder: ''
         }
     },
 
-    init() {
-        this.loadData();
+    async init() {
+        await this.loadData();
         this.renderCategories();
         this.renderFeatured();
         this.renderShop();
         this.updateCartCount();
     },
 
-    loadData() {
-        const saved = localStorage.getItem('valentia_shop');
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            this.data.products = parsed.products || [];
-            this.data.config = { ...this.data.config, ...parsed.config };
-        } else {
+    async loadData() {
+        try {
+            const productsRes = await fetch('api.php?action=get_products');
+            const configRes = await fetch('api.php?action=get_config');
+            
+            if (!productsRes.ok || !configRes.ok) {
+                throw new Error('Error de respuesta');
+            }
+            
+            this.data.products = await productsRes.json();
+            const config = await configRes.json();
+            
+            console.log('Config del servidor:', config);
+            
+            // Merge config con los datos del banco
+            this.data.config = {
+                ...this.data.config,
+                shop_name: config.shop_name,
+                phone: config.phone,
+                admin_password: config.admin_password,
+                bank_name: config.bank_name || '',
+                bank_alias: config.bank_alias || '',
+                bank_type: config.bank_type || '',
+                bank_account: config.bank_account || '',
+                bank_holder: config.bank_holder || ''
+            };
+            
+            console.log('Config mergeado:', this.data.config);
+        } catch (e) {
+            console.error('Error cargando datos:', e);
             this.data.products = this.getDefaultProducts();
-            this.saveData();
         }
-    },
-
-    saveData() {
-        localStorage.setItem('valentia_shop', JSON.stringify({
-            products: this.data.products,
-            config: this.data.config
-        }));
     },
 
     getDefaultProducts() {
         return [
             { id: 1, name: 'Pulseras multicolores', category: 'pulseras', price: 150, description: 'Set de pulseras artesanales', image: '', status: 'disponible' },
-            { id: 2, name: 'Collar/coronel淡水', category: 'collares', price: 350, description: 'Collar con colgante artesanal', image: '', status: 'disponible' },
+            { id: 2, name: 'Collar artesanal', category: 'collares', price: 350, description: 'Collar con colgante artesanal', image: '', status: 'disponible' },
             { id: 3, name: 'Aretes dorados', category: 'aretes', price: 180, description: 'Aretes tipo argolla', image: '', status: 'disponible' },
             { id: 4, name: 'Dijes personalizados', category: 'dijes', price: 80, description: 'Dijes en diversos diseños', image: '', status: 'disponible' },
             { id: 5, name: 'Conjunto pulseira + aretes', category: 'conjuntos', price: 450, description: 'Conjunto completo', image: '', status: 'disponible' },
@@ -68,7 +88,8 @@ const App = {
     renderFeatured() {
         const container = document.getElementById('featured-products');
         if (!container) return;
-        const featured = this.data.products.slice(0, 4);
+        const available = this.data.products.filter(p => p.status === 'disponible');
+        const featured = available.slice(0, 4);
         container.innerHTML = featured.map(p => this.renderProductCard(p)).join('');
     },
 
@@ -92,7 +113,7 @@ const App = {
                 <div class="product-info">
                     <h3>${product.name}</h3>
                     <span class="category-tag">${product.category}</span>
-                    <div class="price">${product.price.toLocaleString()} Gs.</div>
+                    <div class="price">${parseInt(product.price).toLocaleString()} Gs.</div>
                     <span class="status ${statusLabel}">${statusLabel === 'disponible' ? '✓ Disponible' : '✗ ' + statusLabel}</span>
                     <button class="add-to-cart-btn" ${disabled} onclick="addToCart(${product.id})">${btnText}</button>
                 </div>
@@ -108,10 +129,10 @@ const App = {
     },
 
     addToCart(productId) {
-        const product = this.data.products.find(p => p.id === productId);
+        const product = this.data.products.find(p => p.id == productId);
         if (!product || product.status !== 'disponible') return;
         
-        const existing = this.data.cart.find(item => item.id === productId);
+        const existing = this.data.cart.find(item => item.id == productId);
         if (existing) {
             existing.quantity++;
         } else {
@@ -123,7 +144,7 @@ const App = {
     },
 
     removeFromCart(productId) {
-        this.data.cart = this.data.cart.filter(item => item.id !== productId);
+        this.data.cart = this.data.cart.filter(item => item.id != productId);
         this.updateCartCount();
         this.renderCart();
     },
@@ -147,7 +168,7 @@ const App = {
             <div class="cart-item">
                 <div class="cart-item-info">
                     <h4>${item.name}</h4>
-                    <span class="price">${item.price.toLocaleString()} Gs. x ${item.quantity}</span>
+                    <span class="price">${parseInt(item.price).toLocaleString()} Gs. x ${item.quantity}</span>
                 </div>
                 <div class="cart-item-actions">
                     <button onclick="changeQuantity(${item.id}, -1)">-</button>
@@ -173,22 +194,78 @@ const App = {
             return;
         }
 
-        let message = `Hola! Quiero hacer el siguiente pedido:\n\n`;
-        this.data.cart.forEach(item => {
-            message += `- ${item.name} x${item.quantity} = ${item.price.toLocaleString()} Gs.\n`;
-        });
-        const total = this.data.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-        message += `\n*Total: ${total.toLocaleString()} Gs.*\n\n📍 Dirección de entrega:`;
+        // Mostrar datos bancarios en el modal
+        document.getElementById('bank-name').textContent = this.data.config.bank_name || 'A confirmar';
+        document.getElementById('bank-type').textContent = this.data.config.bank_type || '-';
+        document.getElementById('bank-account').textContent = this.data.config.bank_account || 'A confirmar';
+        document.getElementById('bank-alias').textContent = this.data.config.bank_alias || '-';
+        document.getElementById('bank-holder').textContent = this.data.config.bank_holder || 'A confirmar';
 
-        const phone = this.data.config.phone.replace(/[^0-9]/g, '');
-        const waUrl = `https://web.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(message)}`;
+        document.getElementById('checkout-modal').classList.add('show');
+    },
+
+    async confirmOrder() {
+        const name = document.getElementById('checkout-name').value.trim();
+        const phone = document.getElementById('checkout-phone').value.trim();
+        const address = document.getElementById('checkout-address').value.trim();
+        const location = document.getElementById('checkout-location').value.trim();
+
+        if (!name || !phone || !address) {
+            showToast('Completá nombre, teléfono y dirección');
+            return;
+        }
+
+        const total = this.data.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+        try {
+            await fetch('api.php?action=save_order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    client_name: name,
+                    client_phone: phone,
+                    address: address,
+                    location: location,
+                    items: this.data.cart,
+                    total: total
+                })
+            });
+        } catch (e) {
+            console.error('Error guardando pedido:', e);
+        }
+
+        let message = `*Nuevo pedido de ${name}*\n\n`;
+        message += `📞 Tel: ${phone}\n`;
+        message += `📍 Dir: ${address}${location ? ' (' + location + ')' : ''}\n\n`;
+        message += `*Productos:*\n`;
+        this.data.cart.forEach(item => {
+            message += `• ${item.name} x${item.quantity} = ${parseInt(item.price).toLocaleString()} Gs.\n`;
+        });
+        message += `\n*Total: ${total.toLocaleString()} Gs.*\n\n`;
+        message += `📦 *El delivery está a cargo del cliente*\n\n`;
+        
+        if (this.data.config.bank_name) {
+            message += `💳 *Datos de transferencia:*\n`;
+            message += `Banco: ${this.data.config.bank_name}\n`;
+            if (this.data.config.bank_type) message += `Tipo: ${this.data.config.bank_type}\n`;
+            message += `Cuenta: ${this.data.config.bank_account}\n`;
+            if (this.data.config.bank_alias) message += `Alias: ${this.data.config.bank_alias}\n`;
+            message += `Titular: ${this.data.config.bank_holder}\n\n`;
+        }
+        
+        message += `📄 *Por favor envíe el comprobante de transferencia*`;
+
+        const phoneWA = this.data.config.phone.replace(/[^0-9]/g, '');
+        const waUrl = `https://web.whatsapp.com/send?phone=${phoneWA}&text=${encodeURIComponent(message)}`;
         
         window.open(waUrl, '_blank');
         
         this.data.cart = [];
         this.updateCartCount();
         this.renderCart();
+        closeModal('checkout-modal');
         closeModal('cart-modal');
+        showToast('Pedido enviado!');
     },
 
     filterCategory(category) {
@@ -210,37 +287,7 @@ const App = {
     },
 
     showAdminLogin() {
-        document.getElementById('admin-login-modal').classList.add('show');
-    },
-
-    loginAdmin() {
-        const password = document.getElementById('admin-password').value;
-        if (password === this.data.config.adminPassword) {
-            window.location.href = 'admin.html';
-        } else {
-            showToast('Contraseña incorrecta');
-        }
-    },
-
-    showProductDetail(productId) {
-        const product = this.data.products.find(p => p.id === productId);
-        if (!product) return;
-        
-        const container = document.getElementById('product-detail-content');
-        container.innerHTML = `
-            <div class="product-detail-image">
-                ${product.image ? `<img src="${product.image}" alt="${product.name}">` : App.getCategoryEmoji(product.category)}
-            </div>
-            <div class="product-detail-info">
-                <h2>${product.name}</h2>
-                <span class="category-tag">${product.category}</span>
-                <div class="price">${product.price.toLocaleString()} Gs.</div>
-                <p class="description">${product.description || 'Sin descripción'}</p>
-                <span class="status ${product.status}">${product.status === 'disponible' ? '✓ Disponible' : '✗ ' + product.status}</span>
-                ${product.status === 'disponible' ? `<button class="add-to-cart-btn" onclick="addToCart(${product.id})">Agregar al carrito</button>` : ''}
-            </div>
-        `;
-        document.getElementById('product-modal').classList.add('show');
+        window.location.href = 'login.html';
     }
 };
 
@@ -258,7 +305,7 @@ function removeFromCart(id) {
 }
 
 function changeQuantity(id, delta) {
-    const item = App.data.cart.find(i => i.id === id);
+    const item = App.data.cart.find(i => i.id == id);
     if (item) {
         item.quantity += delta;
         if (item.quantity <= 0) {
@@ -268,10 +315,6 @@ function changeQuantity(id, delta) {
             App.renderCart();
         }
     }
-}
-
-function checkoutWhatsApp() {
-    App.checkoutWhatsApp();
 }
 
 function filterCategory(cat) {
@@ -284,21 +327,21 @@ function showAdminLogin() {
     App.showAdminLogin();
 }
 
-function loginAdmin() {
-    App.loginAdmin();
-}
-
-function showProductDetail(id) {
-    App.showProductDetail(id);
-}
-
 function closeModal(id) {
     document.getElementById(id).classList.remove('show');
 }
 
+function checkoutWhatsApp() {
+    App.checkoutWhatsApp();
+}
+
+function confirmOrder() {
+    App.confirmOrder();
+}
+
 function showToast(message) {
     const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 24px;border-radius:8px;z-index:2000;animation:fadeIn 0.3s';
+    toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 24px;border-radius:8px;z-index:2000';
     toast.textContent = message;
     document.body.appendChild(toast);
     setTimeout(() => toast.remove(), 3000);
